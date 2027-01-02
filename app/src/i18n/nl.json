@@ -304,5 +304,6 @@
   "settings.show_accomplishments.label": "Bekijk streaks en records",
   "settings.show_accomplishments.subtitle": "Je wekelijkse streak en persoonlijke record badges op workouts",
   "settings.theme.mode.label": "Kleurenpalet",
-  "settings.app_configuration.true_black_dark_theme.title": "Gebruik zuiver zwart voor het donkere thema"
+  "settings.app_configuration.true_black_dark_theme.title": "Gebruik zuiver zwart voor het donkere thema",
+  "rest.rest.label": "Rust"
 }
