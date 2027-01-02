@@ -11,7 +11,7 @@ import BackupAndRestorePage from '@/app/(tabs)/settings/backup-and-restore/index
 import WhatsNew from '@/app/(tabs)/settings/whats-new';
 import { NativeIcon } from '@/components/foundation/native-icon';
 import OpenInBrowserIcon from '@expo/material-symbols/open_in_browser.xml';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
+import { LinkChevron } from '@/components/foundation/link-chevron';
 import AssignmentIcon from '@expo/material-symbols/assignment.xml';
 import BoltIcon from '@expo/material-symbols/bolt.xml';
 import BugReportIcon from '@expo/material-symbols/bug_report.xml';
@@ -33,7 +33,7 @@ import { FormPage } from '@/components/layout/form-page';
 import { TwoPane } from '@/components/layout/two-pane';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useTranslate } from '@tolgee/react';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Platform, View } from 'react-native';
@@ -98,7 +98,9 @@ function SettingsMenu({ selectedPage }: { selectedPage?: PanePageName }) {
 
   const bugReportUrl = `https://github.com/LiamMorrow/LiftLog/issues/new?assignees=&labels=bug&projects=&template=bug_report.yaml&app-version=${encodeURIComponent(appVersion)}&platform=${Platform.OS}&os-version=${Platform.Version}`;
 
-  const externalLink = <NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={20} />;
+  const externalLink = (
+    <NativeIcon icon={OpenInBrowserIcon} systemImage="arrow.up.right.square" size={iconSizes.medium} />
+  );
 
   return (
     <FormPage title={selectedPage ? undefined : t('settings.settings.title')}>
@@ -222,13 +224,7 @@ function SettingsMenu({ selectedPage }: { selectedPage?: PanePageName }) {
               {hasUnseenWhatsNew ? (
                 <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: colors.error }} />
               ) : undefined}
-              <NativeIcon
-                icon={ChevronRightIcon}
-                systemImage="chevron.right"
-                size={20}
-                mirrored
-                color={colors.onSurfaceVariant}
-              />
+              <LinkChevron />
             </View>
           }
         />

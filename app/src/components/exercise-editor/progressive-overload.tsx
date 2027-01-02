@@ -18,7 +18,7 @@ import { useTranslate } from '@tolgee/react';
 import { View } from 'react-native';
 import { DecimalInput, IntegerInput } from '@/components/foundation/editors/number-inputs';
 import { AppText } from '@/components/foundation/app-text';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import ArrowUpwardIcon from '@expo/material-symbols/arrow_upward.xml';
 import ArrowDownwardIcon from '@expo/material-symbols/arrow_downward.xml';
 import DeleteIcon from '@expo/material-symbols/delete.xml';
@@ -30,7 +30,6 @@ import BigNumber from 'bignumber.js';
 import { OffsetDateTime } from '@js-joda/core';
 import { Weight } from '@liftlog/models/weight';
 import { NativeIcon } from '@/components/foundation/native-icon';
-import ChevronRightIcon from '@expo/material-symbols/chevron_right.xml';
 import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
 import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
 import { localeDisplayFormatBigNumber } from '@/utils/locale-bignumber';
@@ -69,7 +68,6 @@ export interface ProgressionRuleEditorInput {
 
 export function ProgressionRulesEditor(props: Props) {
   const { t } = useTranslate();
-  const { colors } = useAppTheme();
   const rules = props.exercise.progression;
   const canMoveLoad = props.exercise.resistance !== 'none';
   const openRouteEditor = useRouteEditor(props.onChange);
@@ -95,21 +93,13 @@ export function ProgressionRulesEditor(props: Props) {
       <SegmentedGroup>
         {[
           ...rules.map((rule, index) => (
-            <SegmentListFormElement
+            <SegmentedListLink
               key={`rule-${index}`}
               testID={`progression-rule-${index}`}
               label={ruleSummary(rule)}
               supportingText={ruleDetail(rule, neverRuns(index))}
               style={neverRuns(index) ? { opacity: 0.5 } : undefined}
               onPress={() => openRule({ exercise: props.exercise, index })}
-              right={
-                <NativeIcon
-                  icon={ChevronRightIcon}
-                  systemImage="chevron.right"
-                  size={20}
-                  color={colors.onSurfaceVariant}
-                />
-              }
             />
           )),
           <SegmentListFormElement
@@ -420,7 +410,7 @@ export function ProgressionExample(props: { exercise: WeightedExerciseBlueprint 
       <View style={{ gap: spacing[4], alignItems: 'center' }}>
         {rungs.map((rung, index) => (
           <View key={index} style={{ gap: spacing[4], alignItems: 'center' }}>
-            {index > 0 && <NativeIcon icon={ArrowDownwardIcon} systemImage="arrow.down" size={24} />}
+            {index > 0 && <NativeIcon icon={ArrowDownwardIcon} systemImage="arrow.down" size={iconSizes.large} />}
             <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'center', gap: spacing[2] }}>
               {rung.potentialSets.map((set, setIndex) => (
                 <DummySet

@@ -23,7 +23,7 @@ import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 import { AppText } from '@/components/foundation/app-text';
 import { SectionHeader } from '@/components/foundation/section-header';
 import TouchableRipple from '@/components/foundation/touchable-ripple';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { Session } from '@liftlog/models/session-models';
 import { useAppSelector } from '@/store';
 import { OwnHistoryProvider, useOwnHistory } from '@/components/history/own-history-provider';
@@ -63,6 +63,7 @@ function History() {
   const dispatch = useDispatch();
   const formatDate = useFormatDate();
   const [currentYearMonth, setCurrentYearMonth] = useState(YearMonth.now());
+  const showBodyweight = useAppSelector((x) => x.settings.showBodyweight);
   const latesBodyweight = useAppSelector((x) =>
     x.program.upcomingSessions.map((x) => x.at(0)?.bodyweight).unwrapOr(undefined),
   );
@@ -112,7 +113,11 @@ function History() {
     });
 
   const startWorkout = (session: Session) => {
-    const newSession = session.withNothingCompleted().with({ date: LocalDate.now(), id: uuid() });
+    const newSession = session.withNothingCompleted().with({
+      date: LocalDate.now(),
+      id: uuid(),
+      bodyweight: showBodyweight ? session.bodyweight : undefined,
+    });
     confirmReplaceWorkout(newSession, () => {
       startWorkoutSession(newSession);
       push('/(tabs)/(session)/session', { withAnchor: true });
@@ -302,7 +307,7 @@ function SelectedDayChip({ date, onClear }: { date: LocalDate; onClear: () => vo
               year: date.year() !== LocalDate.now().year() ? 'numeric' : undefined,
             })}
           </AppText>
-          <NativeIcon icon={CloseIcon} systemImage="xmark" size={18} color={colors.onSecondaryContainer} />
+          <NativeIcon icon={CloseIcon} systemImage="xmark" size={iconSizes.small} color={colors.onSecondaryContainer} />
         </View>
       </TouchableRipple>
     </View>

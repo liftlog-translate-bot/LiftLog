@@ -2,7 +2,7 @@ import { NativeButton } from '@/components/foundation/native-button';
 import { NativeIconButton } from '@/components/foundation/native-icon-button';
 import CloseIcon from '@expo/material-symbols/close.xml';
 import { Pager } from '@/components/foundation/pager';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { latestWhatsNewId, WhatsNewEntry } from '@/models/whats-new';
 import { useAppSelector } from '@/store';
 import { selectUnseenWhatsNew, setLastSeenWhatsNewId } from '@/store/settings';
@@ -40,7 +40,7 @@ export function WhatsNewBanner() {
           <NativeIconButton
             icon={CloseIcon}
             systemImage="xmark"
-            iconSize={18}
+            iconSize={iconSizes.small}
             colors={{ content: colors.onTertiaryContainer }}
             label={t('generic.close.button')}
             onPress={dismiss}
@@ -64,7 +64,12 @@ function Feature({ entry, onPress }: { entry: WhatsNewEntry; onPress: (route: Hr
     <>
       <View style={styles.featureRow}>
         <View style={[styles.iconWell, { backgroundColor: colors.tertiary }]}>
-          <NativeIcon icon={entry.icon} systemImage={entry.systemImage} size={22} color={colors.onTertiary} />
+          <NativeIcon
+            icon={entry.icon}
+            systemImage={entry.systemImage}
+            size={iconSizes.large}
+            color={colors.onTertiary}
+          />
         </View>
         <AppText variant="titleMedium" style={{ color: colors.onTertiaryContainer, flexShrink: 1 }}>
           <T keyName={entry.titleKey} />

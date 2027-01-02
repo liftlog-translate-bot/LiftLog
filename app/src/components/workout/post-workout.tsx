@@ -13,8 +13,9 @@ import { PrRecordSegmentedList, useHistoryRecords } from '@/components/exercises
 import { ReactionSummary } from '@/components/feed/reaction-summary';
 import { useStreakToolbarItem } from '@/components/history/streak-toolbar-item';
 import { readPreviousComparableSession } from '@liftlog/database/sessions';
-import { spacing, useAppTheme } from '@/hooks/useAppTheme';
+import { iconSizes, spacing, useAppTheme } from '@/hooks/useAppTheme';
 import { useFormatDate } from '@/hooks/useFormatDate';
+import { usePreferredWeightUnit } from '@/hooks/usePreferredWeightUnit';
 import { useSession } from '@/hooks/useSession';
 import { useSessionsQuery } from '@/hooks/useSessionsQuery';
 import { Session } from '@liftlog/models/session-models';
@@ -78,7 +79,7 @@ function PostWorkoutContent({ session, previousSession }: { session: Session; pr
   const streakToolbarItem = useStreakToolbarItem(useOwnHistory().streak);
   const { records, scope } = useHistoryRecords(session.id);
   const shownRecords = showAccomplishments ? (records ?? []) : [];
-  const comparisons = compareExercises(session, previousSession, inProgress);
+  const comparisons = compareExercises(session, previousSession, inProgress, usePreferredWeightUnit());
 
   return (
     <>
@@ -139,7 +140,7 @@ function SessionStatTiles(props: { session: Session; recordCount: number; record
   const { t } = useTranslate();
   const { colors } = useAppTheme();
   const { session } = props;
-  const volume = session.totalWeightLifted;
+  const volume = session.totalWeightLifted(usePreferredWeightUnit());
 
   const tiles: (StatTile | false | undefined)[] = [
     session.duration && {
@@ -166,7 +167,7 @@ function SessionStatTiles(props: { session: Session; recordCount: number; record
       label: t('workout.post_workout.records.title'),
       value: (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: spacing[1] }}>
-          <NativeIcon icon={TrophyIcon} systemImage="trophy" size={22} color={colors.onGoldContainer} />
+          <NativeIcon icon={TrophyIcon} systemImage="trophy" size={iconSizes.large} color={colors.onGoldContainer} />
           <StatValue color="onGoldContainer">{props.recordCount}</StatValue>
         </View>
       ),

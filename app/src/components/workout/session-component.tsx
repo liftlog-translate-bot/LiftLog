@@ -1,12 +1,13 @@
 import { formatWeight } from '@/utils/format-weight';
 import { showSnackbar } from '@/store/app';
-import { Card, CardContent } from '@/components/foundation/card';
 import { useDispatch } from 'react-redux';
 import { View } from 'react-native';
 import EmptyInfo from '@/components/foundation/empty-info';
-import { useAppTheme, spacing } from '@/hooks/useAppTheme';
-import { T, useTranslate } from '@tolgee/react';
-import { SegmentedGroup } from '@/components/foundation/segmented-list';
+import { spacing } from '@/hooks/useAppTheme';
+import { useTranslate } from '@tolgee/react';
+import { SegmentedGroup, SegmentListFormElement } from '@/components/foundation/segmented-list';
+import { SegmentedListLink } from '@/components/foundation/segmented-list-link';
+import { SegmentedListWeight } from '@/components/foundation/segmented-list-weight';
 import {
   RecordedCardioExercise,
   RecordedExercise,
@@ -14,7 +15,6 @@ import {
   Session,
 } from '@liftlog/models/session-models';
 import { CardioTimer } from '@/components/workout/cardio/cardio-timer';
-import WeightDisplay from '@/components/foundation/editors/weight-display';
 import BigNumber from 'bignumber.js';
 import RestTimer from '@/components/workout/rest-timer';
 import { FloatingPane } from '@/components/foundation/floating-pane';
@@ -40,7 +40,6 @@ import { PageAction, PageActions } from '@/components/foundation/page-actions';
 import AddIcon from '@expo/material-symbols/add.xml';
 import { AppText } from '@/components/foundation/app-text';
 import { match, P } from 'ts-pattern';
-import WeightFormat from '@/components/foundation/weight-format';
 import { formatDuration } from '@/utils/format-date';
 import { useAddExercise } from '@/hooks/useAddExercise';
 
@@ -60,7 +59,6 @@ export default function SessionComponent(props: {
   embedded?: boolean;
 }) {
   const { session, isActiveWorkout } = props;
-  const { colors } = useAppTheme();
   const { t } = useTranslate();
   const restTimersEnabled = useAppSelector((x) => x.settings.restTimersEnabled);
   const { cheers: arrivingCheers, dismiss: dismissCheers } = useArrivingCheers(
@@ -161,26 +159,14 @@ export default function SessionComponent(props: {
   };
 
   const bodyweight = props.showBodyweight ? (
-    <Card testID="bodyweight-card">
-      <CardContent
-        style={{
-          flexDirection: 'row',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          paddingHorizontal: spacing[3],
-        }}
-      >
-        <AppText variant="titleLarge">{t('exercise.bodyweight.label')}</AppText>
-        <WeightDisplay
-          allowNull={true}
-          weight={session.bodyweight}
-          updateWeight={(bodyweight) => updateSession((s) => s.with({ bodyweight }))}
-          increment={new BigNumber('0.1')}
-          label={t('exercise.bodyweight.label')}
-          isReadonly={isReadonly}
-        />
-      </CardContent>
-    </Card>
+    <SegmentedListWeight
+      testID="bodyweight-card"
+      label={t('exercise.bodyweight.label')}
+      weight={session.bodyweight}
+      updateWeight={(bodyweight) => updateSession((s) => s.with({ bodyweight }))}
+      increment={new BigNumber('0.1')}
+      isReadonly={isReadonly}
+    />
   ) : null;
 
   const lastExercise = session.lastExercise;
@@ -248,37 +234,18 @@ export default function SessionComponent(props: {
       </EditDockHost>
     );
 
-  const workoutSummary = (
-    <Card onPress={isActiveWorkout ? props.openPostWorkoutSummary : undefined}>
-      <CardContent style={{ paddingHorizontal: spacing[3] }}>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <AppText variant="bodyMedium">
-            <T keyName="workout.total_weight_lifted.label" />
-          </AppText>
-          <WeightFormat fontWeight="bold" color="primary" weight={session.totalWeightLifted} decimalPlaces={0} />
-        </View>
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <AppText variant="bodyMedium">
-            <T keyName="workout.total_time.label" />
-          </AppText>
-          <AppText variant="bodyMedium" style={{ color: colors.primary, fontWeight: 'bold' }}>
-            {(session.duration && formatDuration(session.duration, 'hours-mins')) || '-'}
-          </AppText>
-        </View>
-      </CardContent>
-    </Card>
+  const totalWeightLifted = session.totalWeightLifted(defaultWeightUnit);
+  const summaryValue =
+    [
+      !totalWeightLifted.value.isZero() && formatWeight(totalWeightLifted, 0),
+      session.duration && formatDuration(session.duration, 'hours-mins'),
+    ]
+      .filter(Boolean)
+      .join(' · ') || '-';
+  const workoutSummary = props.openPostWorkoutSummary ? (
+    <SegmentedListLink label={t('workout.summary.label')} value={summaryValue} onPress={props.openPostWorkoutSummary} />
+  ) : (
+    <SegmentListFormElement label={t('workout.summary.label')} right={summaryValue} />
   );
 
   const content = (
@@ -301,8 +268,10 @@ export default function SessionComponent(props: {
       ) : (
         emptyInfo
       )}
-      {bodyweight}
-      {workoutSummary}
+      <SegmentedGroup>
+        {bodyweight}
+        {workoutSummary}
+      </SegmentedGroup>
     </>
   );
 
